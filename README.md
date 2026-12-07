@@ -6,4 +6,4 @@ Site leve para consultar as obras, os autores e a linha do tempo da literatura c
 - `src/template.html`: layout do site.
 - `public/index.html`: o site pronto, gerado com `python3 build.py`.
 
-Publicação: Cloudflare Pages, pasta de saída `public`, sem comando de build.
+Publicação: Cloudflare Workers (static assets), configurado em `wrangler.jsonc`. Deploy: `npx wrangler deploy`, sem comando de build.
