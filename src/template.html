@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diretório Vestibular: Literatura</title>
+<meta name="claude:search" content="Diretório de literatura para vestibular: obras, autores e uma linha do tempo interativa dos períodos literários. A pessoa filtra obras por vestibular, gênero e período, lê sinopses curtas e abre cada página no Notion. Visual de catálogo de biblioteca com faixas coloridas por literatura (brasileira, portuguesa, africana, hispano-americana).">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,500;7..72,700&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: estudo calmo e rápido, como uma estante bem organizada
+   IDEA: o fichário de uma biblioteca, com uma régua do tempo na parede
+   PICTURE: a linha do tempo, com faixas coloridas por literatura, ocupa a primeira tela
+   COLOUR and TYPE: branco e tinta violeta; faixas: brasileira azul, portuguesa carmim, africana ocre, hispano verde; Literata + Work Sans
+   LAYOUT: cabeçalho com abas, régua rolável, ficha do período abaixo; obras e autores em grade */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#13121c);--ink:light-dark(#1c1b29,#ecebf5);--mut:light-dark(#5b596c,#a5a3b8);
+--line:light-dark(#e5e2ee,#2d2b3e);--soft:light-dark(#f5f4fa,#1c1b29);--pri:light-dark(#2d2a6e,#b3b0ff);--acc:light-dark(#d9462a,#ff8a6b);
+--br:light-dark(#2f5db8,#7ea6ff);--pt:light-dark(#b8324a,#ff7f93);--af:light-dark(#b26e0c,#f1b153);--hi:light-dark(#2a7f53,#6fd39c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Work Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Literata,Georgia,serif;line-height:1.1;margin:0;text-wrap:balance}
+a{color:var(--pri)}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.band{padding:clamp(20px,3vw,40px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--pri);color:light-dark(#fff,#13121c)}
+header .wrap{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:end;justify-content:space-between}
+header h1{font-size:clamp(30px,4.5vw,46px)}
+header p{margin:6px 0 0;opacity:.85}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+nav a{min-height:44px;display:inline-flex;align-items:center;padding:0 16px;border-radius:22px;text-decoration:none;color:inherit;font-weight:600;border:1.5px solid color-mix(in srgb,currentColor 40%,transparent)}
+nav a[aria-current=page]{background:light-dark(#fff,#13121c);color:var(--pri);border-color:transparent}
+.view{display:none}.view.on{display:block}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;color:var(--mut);font-size:14px;margin:0 0 12px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.tl{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--soft);scroll-snap-type:none}
+.tlin{position:relative;overflow:hidden;min-width:1900px;padding:8px 0 14px}
+.axis{position:relative;height:28px;border-bottom:1px solid var(--line);margin:0 16px}
+.tick{position:absolute;top:4px;font-size:13px;color:var(--mut);transform:translateX(-50%)}
+.tick::after{content:"";position:absolute;left:50%;top:22px;height:900px;border-left:1px dashed var(--line);pointer-events:none}
+.lane{position:relative;margin:10px 16px 0}
+.lane h3{position:sticky;left:16px;display:inline-block;font:600 13px "Work Sans",sans-serif;color:var(--mut);margin:4px 0 6px}
+.row{position:relative;height:60px;margin-bottom:6px}
+.bar{position:absolute;top:0;height:60px;border:0;border-radius:10px;padding:7px 9px;text-align:left;cursor:pointer;color:#fff;background:var(--c);overflow:hidden;box-shadow:inset 0 -3px 0 rgb(0 0 0/.18);transition:transform .15s}
+:root[data-theme=dark] .bar,.bar{color:light-dark(#fff,#13121c)}
+.bar b{display:block;font-size:14px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar small{display:block;font-size:12.5px;opacity:.9;white-space:nowrap;overflow:hidden}
+.bar:hover{transform:translateY(-2px)}
+.bar[aria-pressed=true]{outline:3px solid var(--acc);outline-offset:2px;z-index:2}
+.pd{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:28px;margin-top:22px;padding:24px;border-radius:16px;border:1px solid var(--line);border-top:8px solid var(--c)}
+.pd h2{font-size:clamp(26px,3.2vw,36px)}
+.pd .yrs{color:var(--c);font-weight:600;margin:6px 0 14px}
+.pd h4{margin:16px 0 4px;font-size:14px;color:var(--mut);font-weight:600}
+.pd p{margin:0}
+.nav2{display:flex;gap:8px;margin-top:18px;flex-wrap:wrap}
+.btn{min-height:44px;display:inline-flex;align-items:center;gap:8px;padding:0 16px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);cursor:pointer;text-decoration:none;color:var(--ink);font-weight:500}
+.btn.pri{background:var(--pri);border-color:var(--pri);color:light-dark(#fff,#13121c)}
+.list{display:flex;flex-direction:column;gap:2px}
+.li{display:flex;justify-content:space-between;gap:10px;align-items:baseline;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:9px 2px;cursor:pointer;min-height:44px}
+.li:hover .t{color:var(--pri);text-decoration:underline}
+.li .t{font-weight:600}.li .a{color:var(--mut);font-size:14px;text-align:right}
+.tag{display:inline-block;font-size:12.5px;font-weight:600;padding:2px 8px;border-radius:20px;background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc);white-space:nowrap}
+.tag.v{background:color-mix(in srgb,var(--pri) 12%,transparent);color:var(--pri)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:36px;padding:0 12px;border-radius:18px;border:1.5px solid var(--line);background:var(--bg);cursor:pointer;font-size:14px}
+.chip[aria-pressed=true]{background:var(--pri);border-color:var(--pri);color:light-dark(#fff,#13121c)}
+.filters{display:grid;gap:12px;margin-bottom:18px}
+.frow{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+input[type=search],select{min-height:44px;font-size:16px;border:1.5px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg)}
+input[type=search]{flex:1 1 260px}
+.count{color:var(--mut);font-size:14px;margin:0 0 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.card{display:flex;flex-direction:column;gap:6px;text-align:left;padding:16px;border-radius:14px;border:1px solid var(--line);border-left:6px solid var(--c);background:var(--bg);cursor:pointer;min-height:44px}
+.card:hover{background:var(--soft)}
+.card h3{font-size:19px}
+.card .m{color:var(--mut);font-size:14px}
+.card .chips{gap:4px;margin-top:auto;padding-top:4px}
+.acard{cursor:default}
+.acard .ob{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:14px}
+.acard .ob button{background:none;border:0;padding:0;color:var(--pri);text-decoration:underline;cursor:pointer;font-size:14px;min-height:28px}
+.empty{padding:30px;text-align:center;color:var(--mut);border:1px dashed var(--line);border-radius:14px}
+.ov{position:fixed;inset:0;background:rgb(10 10 20/.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
+.ov.on{display:flex}
+.md{background:var(--bg);color:var(--ink);max-width:640px;width:100%;max-height:90vh;overflow:auto;border-radius:18px;padding:26px;border-top:8px solid var(--c);position:relative}
+.md h2{font-size:clamp(24px,3vw,32px);padding-right:40px}
+.md .by{color:var(--mut);margin:6px 0 12px}
+.md .syn{font-size:17px;margin:14px 0}
+.md .x{position:absolute;top:12px;right:12px;width:44px;height:44px;border-radius:22px;border:0;background:var(--soft);cursor:pointer;font-size:22px}
+.md .meta{display:flex;flex-wrap:wrap;gap:6px}
+.md .plink{background:none;border:0;padding:0;color:var(--pri);text-decoration:underline;cursor:pointer}
+footer{color:var(--mut);font-size:14px;border-top:1px solid var(--line)}
+@media(max-width:760px){.pd{grid-template-columns:minmax(0,1fr);padding:18px}}
+@media(prefers-reduced-motion:reduce){.bar{transition:none}.bar:hover{transform:none}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+ <div><h1>Diretório Vestibular</h1><p id="sub">Literatura: obras, autores e períodos, com atalho para o Notion</p></div>
+ <nav aria-label="Seções"><a href="#linha">Linha do tempo</a><a href="#obras">Obras</a><a href="#autores">Autores</a></nav>
+</div></header>
+<main>
+<section class="view band" id="v-linha"><div class="wrap">
+ <div class="legend" id="legend"></div>
+ <div class="tl" id="tl" tabindex="0" aria-label="Linha do tempo rolável"><div class="tlin" id="tlin"></div></div>
+ <div class="pd" id="pd"></div>
+</div></section>
+<section class="view band" id="v-obras"><div class="wrap">
+ <div class="filters">
+  <div class="frow"><input type="search" id="q" placeholder="Buscar obra ou autor" aria-label="Buscar obra ou autor">
+   <select id="fg" aria-label="Gênero"><option value="">Todos os gêneros</option></select>
+   <select id="fp" aria-label="Período"><option value="">Todos os períodos</option></select></div>
+  <div class="frow"><div class="chips" id="fv" aria-label="Vestibulares"></div></div>
+  <div class="frow"><div class="chips"><button class="chip" id="fl" aria-pressed="false">Só lista 2027</button><button class="chip" id="clr">Limpar filtros</button></div></div>
+ </div>
+ <p class="count" id="oc"></p>
+ <div class="grid" id="og"></div>
+</div></section>
+<section class="view band" id="v-autores"><div class="wrap">
+ <div class="filters"><div class="frow"><input type="search" id="qa" placeholder="Buscar autor" aria-label="Buscar autor"><button class="chip" id="al" aria-pressed="false">Só lista 2027</button></div></div>
+ <p class="count" id="ac"></p>
+ <div class="grid" id="ag"></div>
+</div></section>
+</main>
+<footer class="band"><div class="wrap">Conteúdo copiado do Notion em 7 de dezembro de 2026. As sinopses aqui são curtas; a página completa de cada obra fica no Notion.</div></footer>
+<div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="mt"><div class="md" id="md"></div></div>
+<script>
+/*DATA*/
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const LIT={"Brasileira":"--br","Portuguesa":"--pt","Africana":"--af","Hispano-americana":"--hi"};
+const SHORT={trov:"Trovadorismo",hum:"Humanismo",clas:"Classicismo",rpt:"Romantismo e Realismo (PT)",pt20:"Século XX (PT)",quin:"Quinhentismo",barr:"Barroco",arc:"Arcadismo",rom:"Romantismo",real:"Realismo e Naturalismo",parn:"Parnasianismo e Simbolismo",pre:"Pré-Modernismo",mod1:"Geração de 22",mod2:"Romance de 30",mod3:"Geração de 45",dit:"Ditadura",cont:"Contemporânea",afr:"Africanas pós-coloniais",boom:"Boom latino-americano"};
+const TINY={rpt:"Rom./Real.",real:"Realismo",parn:"Parnas./Simb.",pre:"Pré-Mod.",mod1:"22",rom:"Romant.",quin:"Quinhent.",trov:"Trovad.",mod2:"Rom. de 30",mod3:"Ger. 45",clas:"Classic.",hum:"Human."};
+const STATUS={O:"Lista oficial",D:"Divulgada pela imprensa",P:"Provável, não confirmada"};
+const VESTS=["Fuvest","Unicamp","UFPR","UFRGS","UERJ","UFSC","UEL","Acafe"];
+const P=PERIODS.map(r=>({k:r[0],id:r[1],name:r[2],lit:r[3],s:r[4],e:r[5],anos:r[6],ctx:r[7],car:r[8]}));
+const PK=Object.fromEntries(P.map(p=>[p.k,p]));
+const A=AUTHORS.map(r=>({id:r[0],name:r[1],vida:r[2],nac:r[3],lista:!!r[4],frase:r[5],p:r[6].split(",")}));
+const AK=Object.fromEntries(A.map(a=>[a.id,a]));
+const W=WORKS.map(r=>({id:r[0],t:r[1],a:r[2],g:r[3],v:r[4]?r[4].split(","):[],st:r[5],p:r[6].split(","),syn:r[7]})).sort((x,y)=>x.t.localeCompare(y.t,"pt"));
+const WK=Object.fromEntries(W.map(w=>[w.id,w]));
+const col=k=>`var(${LIT[PK[k]?.lit]||"--pri"})`;
+const url=id=>NP+id;
+const norm=s=>s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
+$("#sub").textContent=`Literatura: ${W.length} obras, ${A.length} autores e ${P.length} períodos, com atalho para o Notion`;
+
+/* linha do tempo */
+const PTS=[[1180,0],[1430,.06],[1600,.18],[1800,.28],[2030,1]];
+const X=y=>{for(let i=1;i<PTS.length;i++){const[a,pa]=PTS[i-1],[b,pb]=PTS[i];if(y<=b)return pa+(y-a)/(b-a)*(pb-pa)}return 1};
+let sel=null;
+try{sel=localStorage.getItem("dv-per")}catch(e){}
+if(!PK[sel])sel="rom";
+const ord=[...P].sort((a,b)=>a.s-b.s||a.e-b.e);
+const worksOf=k=>W.filter(w=>w.p.includes(k)).sort((a,b)=>(b.v.length>0)-(a.v.length>0)||a.t.localeCompare(b.t,"pt"));
+const authorsOf=k=>A.filter(a=>a.p.includes(k)).sort((a,b)=>a.name.localeCompare(b.name,"pt"));
+function drawTL(){
+ $("#legend").innerHTML=Object.entries(LIT).map(([n,v])=>`<span><i style="background:var(${v})"></i>${n}</span>`).join("");
+ const ticks=[1200,1400,1500,1600,1700,1800,1850,1900,1925,1950,1975,2000];
+ let h=`<div class="axis">${ticks.map(t=>`<span class="tick" style="left:${X(t)*100}%">${t}</span>`).join("")}</div>`;
+ for(const lit of Object.keys(LIT)){
+  const ps=P.filter(p=>p.lit===lit).sort((a,b)=>a.s-b.s);const rows=[];
+  for(const p of ps){let r=rows.findIndex(end=>end<=p.s);if(r<0){rows.push(0);r=rows.length-1}rows[r]=p.e;p.row=r}
+  h+=`<div class="lane"><h3>${esc(lit)}</h3>${rows.map((_,r)=>`<div class="row">${ps.filter(p=>p.row===r).map(p=>{
+   const n=worksOf(p.k),l=n.filter(w=>w.v.length).length;
+   return `<button class="bar" data-k="${p.k}" aria-pressed="${p.k===sel}" title="${esc(p.name)} (${esc(p.anos)})" style="--c:${col(p.k)};left:${X(p.s)*100}%;width:calc(${(X(p.e)-X(p.s))*100}% - 3px)"><b data-full="${esc(SHORT[p.k])}" data-tiny="${esc(TINY[p.k]||SHORT[p.k])}">${esc(SHORT[p.k])}</b><small>${n.length} obras${l?` · ${l} na lista`:""}</small></button>`}).join("")}</div>`).join("")}</div>`;
+ }
+ $("#tlin").innerHTML=h;fitLabels();
+}
+function fitLabels(){for(const b of document.querySelectorAll(".bar b")){b.textContent=b.dataset.full;if(b.scrollWidth>b.clientWidth+1)b.textContent=b.dataset.tiny}}
+const tlRO=new ResizeObserver(fitLabels);tlRO.observe($("#tl"));
+function drawPD(){
+ const p=PK[sel],ws=worksOf(p.k),as=authorsOf(p.k),i=ord.indexOf(p);
+ const pd=$("#pd");pd.style.setProperty("--c",col(p.k));
+ pd.innerHTML=`<div><h2>${esc(p.name)}</h2><p class="yrs">${esc(p.anos)} · Literatura ${esc(p.lit.toLowerCase())}</p>
+ <h4>Contexto histórico</h4><p>${esc(p.ctx)}</p><h4>Características</h4><p>${esc(p.car)}</p>
+ <div class="nav2"><a class="btn pri" href="${url(p.id)}" target="_blank" rel="noopener">Abrir no Notion</a>
+ <button class="btn" data-go="-1" ${i?"":"disabled"}>‹ Anterior</button><button class="btn" data-go="1" ${i<ord.length-1?"":"disabled"}>Próximo ›</button></div></div>
+ <div><h4>Obras (${ws.length})</h4><div class="list">${ws.map(w=>`<button class="li" data-w="${w.id}"><span class="t">${esc(w.t)} ${w.v.length?`<span class="tag">Lista 2027</span>`:""}</span><span class="a">${esc(AK[w.a]?.name||"")}</span></button>`).join("")||`<p class="count">Nenhuma obra cadastrada.</p>`}</div>
+ <h4>Autores (${as.length})</h4><p>${as.map(a=>esc(a.name)).join(" · ")||"—"}</p></div>`;
+}
+function pick(k,scroll){sel=k;try{localStorage.setItem("dv-per",k)}catch(e){}
+ document.querySelectorAll(".bar").forEach(b=>b.setAttribute("aria-pressed",b.dataset.k===k));drawPD();
+ const b=document.querySelector(`.bar[data-k="${k}"]`),tl=$("#tl");
+ if(b&&scroll!==false){const l=b.offsetLeft+16,w=b.offsetWidth;if(l<tl.scrollLeft||l+w>tl.scrollLeft+tl.clientWidth)tl.scrollTo({left:l-tl.clientWidth/2+w/2,behavior:"smooth"})}}
+$("#tlin").addEventListener("click",e=>{const b=e.target.closest(".bar");if(b)pick(b.dataset.k,false)});
+$("#pd").addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(g){const i=ord.indexOf(PK[sel])+ +g.dataset.go;if(ord[i])pick(ord[i].k)}const w=e.target.closest("[data-w]");if(w)openWork(w.dataset.w)});
+$("#tl").addEventListener("keydown",e=>{if(e.key!=="ArrowLeft"&&e.key!=="ArrowRight")return;e.preventDefault();const i=ord.indexOf(PK[sel])+(e.key==="ArrowRight"?1:-1);if(ord[i])pick(ord[i].k)});
+
+/* obras */
+const F={q:"",g:"",p:"",v:new Set(),l:false};
+$("#fg").innerHTML+=[...new Set(W.map(w=>w.g))].sort().map(g=>`<option>${esc(g)}</option>`).join("");
+$("#fp").innerHTML+=ord.map(p=>`<option value="${p.k}">${esc(p.name)}</option>`).join("");
+$("#fv").innerHTML=VESTS.map(v=>`<button class="chip" data-v="${v}" aria-pressed="false">${v}</button>`).join("");
+const vtags=w=>w.v.map(v=>`<span class="tag v">${esc(v)}</span>`).join("");
+function drawObras(){
+ const q=norm(F.q);
+ const r=W.filter(w=>(!q||norm(w.t+" "+(AK[w.a]?.name||"")).includes(q))&&(!F.g||w.g===F.g)&&(!F.p||w.p.includes(F.p))&&(!F.l||w.v.length)&&(!F.v.size||w.v.some(v=>F.v.has(v))));
+ $("#oc").textContent=`${r.length} de ${W.length} obras`;
+ $("#og").innerHTML=r.map(w=>`<button class="card" data-w="${w.id}" style="--c:${col(w.p[0])}"><h3>${esc(w.t)}</h3><span class="m">${esc(AK[w.a]?.name||"")} · ${esc(w.g)}</span><span class="m">${esc(w.p.map(k=>SHORT[k]).join(", "))}</span>${w.v.length?`<span class="chips">${vtags(w)}</span>`:""}</button>`).join("")||`<div class="empty">Nenhuma obra com esses filtros.</div>`;
+}
+$("#q").addEventListener("input",e=>{F.q=e.target.value;drawObras()});
+$("#fg").addEventListener("change",e=>{F.g=e.target.value;drawObras()});
+$("#fp").addEventListener("change",e=>{F.p=e.target.value;drawObras()});
+$("#fv").addEventListener("click",e=>{const b=e.target.closest("[data-v]");if(!b)return;const v=b.dataset.v;F.v.has(v)?F.v.delete(v):F.v.add(v);b.setAttribute("aria-pressed",F.v.has(v));drawObras()});
+$("#fl").addEventListener("click",e=>{F.l=!F.l;e.target.setAttribute("aria-pressed",F.l);drawObras()});
+$("#clr").addEventListener("click",()=>{Object.assign(F,{q:"",g:"",p:"",l:false});F.v.clear();$("#q").value="";$("#fg").value="";$("#fp").value="";document.querySelectorAll("#fv .chip,#fl").forEach(b=>b.setAttribute("aria-pressed","false"));drawObras()});
+$("#og").addEventListener("click",e=>{const c=e.target.closest("[data-w]");if(c)openWork(c.dataset.w)});
+
+/* autores */
+let AQ="",AL=false;
+function drawAutores(){
+ const q=norm(AQ),r=A.filter(a=>(!q||norm(a.name).includes(q))&&(!AL||a.lista)).sort((a,b)=>a.name.localeCompare(b.name,"pt"));
+ $("#ac").textContent=`${r.length} de ${A.length} autores`;
+ $("#ag").innerHTML=r.map(a=>{const ws=W.filter(w=>w.a===a.id);return `<article class="card acard" style="--c:${col(a.p[0])}"><h3>${esc(a.name)}</h3><span class="m">${esc(a.vida)} · ${esc(a.nac)}${a.lista?` · <span class="tag">Lista 2027</span>`:""}</span><p style="margin:2px 0">${esc(a.frase)}</p><div class="ob">${ws.map(w=>`<button data-w="${w.id}">${esc(w.t)}</button>`).join("")}</div><a class="btn" style="margin-top:auto;align-self:flex-start" href="${url(a.id)}" target="_blank" rel="noopener">Ficha no Notion</a></article>`}).join("")||`<div class="empty">Nenhum autor encontrado.</div>`;
+}
+$("#qa").addEventListener("input",e=>{AQ=e.target.value;drawAutores()});
+$("#al").addEventListener("click",e=>{AL=!AL;e.target.setAttribute("aria-pressed",AL);drawAutores()});
+$("#ag").addEventListener("click",e=>{const c=e.target.closest("[data-w]");if(c)openWork(c.dataset.w)});
+
+/* ficha da obra */
+let lastFocus=null;
+function openWork(id){const w=WK[id];if(!w)return;const a=AK[w.a];lastFocus=document.activeElement;
+ const md=$("#md");md.style.setProperty("--c",col(w.p[0]));
+ md.innerHTML=`<button class="x" aria-label="Fechar">×</button><h2 id="mt">${esc(w.t)}</h2>
+ <p class="by">${esc(a?.name||"")}${a?` (${esc(a.vida)})`:""} · ${esc(w.g)}</p>
+ <div class="meta">${w.v.length?vtags(w)+` <span class="tag">${esc(STATUS[w.st]||"")}</span>`:`<span class="tag v">Cânone, fora das listas 2027</span>`}</div>
+ <p class="syn">${esc(w.syn)}</p>
+ <p class="count">Período: ${w.p.map(k=>`<button class="plink" data-p="${k}">${esc(PK[k].name)}</button>`).join(", ")}</p>
+ ${a?`<p class="count">${esc(a.frase)}</p>`:""}
+ <div class="nav2"><a class="btn pri" href="${url(w.id)}" target="_blank" rel="noopener">Abrir no Notion</a>${a?`<a class="btn" href="${url(a.id)}" target="_blank" rel="noopener">Ficha do autor</a>`:""}</div>`;
+ $("#ov").classList.add("on");md.querySelector(".x").focus()}
+function closeWork(){$("#ov").classList.remove("on");lastFocus?.focus?.()}
+$("#ov").addEventListener("click",e=>{if(e.target.id==="ov"||e.target.closest(".x"))return closeWork();const p=e.target.closest("[data-p]");if(p){closeWork();location.hash="linha";pick(p.dataset.p)}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("#ov").classList.contains("on"))closeWork()});
+
+/* rotas */
+function route(){const v=["linha","obras","autores"].includes(location.hash.slice(1))?location.hash.slice(1):"linha";
+ document.querySelectorAll(".view").forEach(s=>s.classList.toggle("on",s.id==="v-"+v));
+ document.querySelectorAll("nav a").forEach(a=>{if(a.getAttribute("href")==="#"+v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+ if(v==="linha")requestAnimationFrame(()=>{fitLabels();pick(sel)})}
+addEventListener("hashchange",route);
+drawTL();drawPD();drawObras();drawAutores();route();
+}
+</script>
+</body>
+</html>
