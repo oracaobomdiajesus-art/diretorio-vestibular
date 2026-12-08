@@ -99,7 +99,7 @@ footer{color:var(--mut);font-size:14px;border-top:1px solid var(--line)}
 <body>
 <header class="band"><div class="wrap">
  <div><h1>Diretório Vestibular</h1><p id="sub">Literatura: obras, autores e períodos, com atalho para o Notion</p></div>
- <nav aria-label="Seções"><a href="#linha">Linha do tempo</a><a href="#obras">Obras</a><a href="#autores">Autores</a></nav>
+ <nav aria-label="Seções"><a href="#linha">Linha do tempo</a><a href="#obras">Obras</a><a href="#autores">Autores</a><a href="#tirinhas">Tirinhas e charges</a></nav>
 </div></header>
 <main>
 <section class="view band" id="v-linha"><div class="wrap">
@@ -123,8 +123,19 @@ footer{color:var(--mut);font-size:14px;border-top:1px solid var(--line)}
  <p class="count" id="ac"></p>
  <div class="grid" id="ag"></div>
 </div></section>
+<section class="view band" id="v-tirinhas"><div class="wrap">
+ <p class="count" style="font-size:15px;color:var(--ink);max-width:760px">Autores de tirinhas e charges que mais caem em interpretação de texto (e em inglês e espanhol). Os vestibulares marcados são uma estimativa inicial, ainda não conferida prova a prova. <a href="" id="th" target="_blank" rel="noopener">Abrir a biblioteca no Notion</a></p>
+ <div class="filters">
+  <div class="frow"><input type="search" id="qt" placeholder="Buscar autor ou personagem" aria-label="Buscar autor ou personagem">
+   <select id="ftt" aria-label="Tipo"><option value="">Tirinhas e charges</option><option>Tirinha</option><option>Charge</option></select>
+   <select id="fte" aria-label="Tema"><option value="">Todos os temas</option></select></div>
+  <div class="frow"><div class="chips" id="ftv" aria-label="Vestibulares"></div></div>
+ </div>
+ <p class="count" id="tc"></p>
+ <div class="grid" id="tg"></div>
+</div></section>
 </main>
-<footer class="band"><div class="wrap">Conteúdo copiado do Notion em 7 de dezembro de 2026. As sinopses aqui são curtas; a página completa de cada obra fica no Notion.</div></footer>
+<footer class="band"><div class="wrap">Conteúdo copiado do Notion em 7 de dezembro de 2026 (tirinhas e charges em 8 de dezembro). As sinopses aqui são curtas; a página completa de cada obra fica no Notion.</div></footer>
 <div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="mt"><div class="md" id="md"></div></div>
 <script>
 /*DATA*/
@@ -145,7 +156,7 @@ const WK=Object.fromEntries(W.map(w=>[w.id,w]));
 const col=k=>`var(${LIT[PK[k]?.lit]||"--pri"})`;
 const url=id=>NP+id;
 const norm=s=>s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
-$("#sub").textContent=`Literatura: ${W.length} obras, ${A.length} autores e ${P.length} períodos, com atalho para o Notion`;
+$("#sub").textContent=`Literatura: ${W.length} obras, ${A.length} autores e ${P.length} períodos; ${TIRAS.length} autores de tirinhas e charges; tudo com atalho para o Notion`;
 
 /* linha do tempo */
 const PTS=[[1180,0],[1430,.06],[1600,.18],[1800,.28],[2030,1]];
@@ -236,13 +247,32 @@ function closeWork(){$("#ov").classList.remove("on");lastFocus?.focus?.()}
 $("#ov").addEventListener("click",e=>{if(e.target.id==="ov"||e.target.closest(".x"))return closeWork();const p=e.target.closest("[data-p]");if(p){closeWork();location.hash="linha";pick(p.dataset.p)}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("#ov").classList.contains("on"))closeWork()});
 
+/* tirinhas e charges */
+const T=TIRAS.map(r=>({id:r[0],name:r[1],obra:r[2],tipo:r[3],orig:r[4],v:r[5]?r[5].split(","):[],tem:r[6]?r[6].split(","):[],obs:r[7],gratis:r[8],onde:r[9],compra:r[10]}));
+const TV=["ENEM","Fuvest","Unicamp","Unesp","UERJ","UFPR","UFRGS","Outros"];
+const TF={q:"",t:"",e:"",v:new Set()};
+$("#th").href=TIRAS_HOME;
+$("#fte").innerHTML+=[...new Set(T.flatMap(t=>t.tem))].sort((a,b)=>a.localeCompare(b,"pt")).map(e=>`<option>${esc(e)}</option>`).join("");
+$("#ftv").innerHTML=TV.map(v=>`<button class="chip" data-v="${v}" aria-pressed="false">${v}</button>`).join("");
+const tcol=t=>t.tipo==="Charge"?"var(--acc)":t.tipo==="Tirinha"?"var(--br)":"var(--pri)";
+function drawTiras(){
+ const q=norm(TF.q);
+ const r=T.filter(t=>(!q||norm(t.name+" "+t.obra).includes(q))&&(!TF.t||t.tipo.includes(TF.t))&&(!TF.e||t.tem.includes(TF.e))&&(!TF.v.size||t.v.some(v=>TF.v.has(v))));
+ $("#tc").textContent=`${r.length} de ${T.length} autores`;
+ $("#tg").innerHTML=r.map(t=>`<article class="card acard" style="--c:${tcol(t)}"><h3>${esc(t.name)}</h3><span class="m">${esc(t.obra)}</span><span class="m">${esc(t.tipo)} · ${esc(t.orig)}</span>${t.obs?`<p style="margin:2px 0">${esc(t.obs)}</p>`:""}<span class="chips">${t.v.map(v=>`<span class="tag v">${esc(v)}</span>`).join("")}</span><span class="m">Temas: ${esc(t.tem.join(", "))}</span><span class="m">${esc(t.onde)}</span><div class="nav2" style="margin-top:auto;padding-top:6px"><a class="btn pri" href="${TP+t.id}" target="_blank" rel="noopener">Abrir no Notion</a>${t.gratis?`<a class="btn" href="${esc(t.gratis)}" target="_blank" rel="noopener">Ler grátis</a>`:""}${t.compra?`<a class="btn" href="${esc(t.compra)}" target="_blank" rel="noopener">Comprar livro</a>`:""}</div></article>`).join("")||`<div class="empty">Nenhum autor com esses filtros.</div>`;
+}
+$("#qt").addEventListener("input",e=>{TF.q=e.target.value;drawTiras()});
+$("#ftt").addEventListener("change",e=>{TF.t=e.target.value;drawTiras()});
+$("#fte").addEventListener("change",e=>{TF.e=e.target.value;drawTiras()});
+$("#ftv").addEventListener("click",e=>{const b=e.target.closest("[data-v]");if(!b)return;const v=b.dataset.v;TF.v.has(v)?TF.v.delete(v):TF.v.add(v);b.setAttribute("aria-pressed",TF.v.has(v));drawTiras()});
+
 /* rotas */
-function route(){const v=["linha","obras","autores"].includes(location.hash.slice(1))?location.hash.slice(1):"linha";
+function route(){const v=["linha","obras","autores","tirinhas"].includes(location.hash.slice(1))?location.hash.slice(1):"linha";
  document.querySelectorAll(".view").forEach(s=>s.classList.toggle("on",s.id==="v-"+v));
  document.querySelectorAll("nav a").forEach(a=>{if(a.getAttribute("href")==="#"+v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
  if(v==="linha")requestAnimationFrame(()=>{fitLabels();pick(sel)})}
 addEventListener("hashchange",route);
-drawTL();drawPD();drawObras();drawAutores();route();
+drawTL();drawPD();drawObras();drawAutores();drawTiras();route();
 }
 </script>
 </body>
